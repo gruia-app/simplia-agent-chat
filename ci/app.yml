@@ -23,7 +23,13 @@ commands:
   lint: []
   typecheck: []
   test:
-    - node --test --test-concurrency=1 scripts/pack-check.test.mjs
+    - |
+      mkdir -p .simplia-ci/test-results
+      node --test --test-concurrency=1 \
+        --test-reporter=tap --test-reporter-destination=stdout \
+        --test-reporter=junit --test-reporter-destination=.simplia-ci/test-results/pack-check.xml \
+        scripts/pack-check.test.mjs &&
+      test -s .simplia-ci/test-results/pack-check.xml
     - pnpm check
     # Install the published source head; synthetic merge commits stay local to Jenkins.
     - |
@@ -39,6 +45,11 @@ commands:
       pnpm run test:git-consumer
   build: []
   e2e: []
+
+# Publish the native report from the focused command above. Never search
+# dependency trees for reports. pnpm check and git-consumer still run in full.
+reports:
+  junit: .simplia-ci/test-results/pack-check.xml
 
 # The repo's GitHub workflows verify and create signed GitHub releases. They do
 # not deploy a running application; consumers pin reviewed Git commits.
