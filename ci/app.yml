@@ -54,7 +54,7 @@ reports:
 # The repo's GitHub workflows verify and create signed GitHub releases. They do
 # not deploy a running application; consumers pin reviewed Git commits.
 # Jenkins shared-library source is pinned in Jenkinsfile to
-# simplia-ci@322394b5fe3673dc80667509f8cd523cfdb170ce.
+# simplia-ci@54ed03b968da5ff1976bf80f6517e31587837b0b.
 deploy:
   type: none
 

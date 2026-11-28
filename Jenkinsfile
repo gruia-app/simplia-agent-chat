@@ -1,3 +1,3 @@
-@Library('simplia-ci@322394b5fe3673dc80667509f8cd523cfdb170ce') _
+@Library('simplia-ci@54ed03b968da5ff1976bf80f6517e31587837b0b') _
 
 simpliaPipeline()
