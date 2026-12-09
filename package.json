@@ -65,7 +65,7 @@
     "test:release-policy": "node --test scripts/release-policy.test.mjs",
     "dist:check": "node scripts/dist-check.mjs",
     "pack:check": "node scripts/pack-check.mjs",
-    "check": "pnpm run typecheck && pnpm run test && pnpm run test:release-policy && pnpm run pack:check && pnpm run dist:check && pnpm run test:consumer",
+    "check": "pnpm run typecheck && pnpm run test && node --test scripts/agent-instructions.test.mjs && pnpm run test:release-policy && pnpm run pack:check && pnpm run dist:check && pnpm run test:consumer",
     "changeset": "changeset",
     "version-packages": "changeset version",
     "release:check": "pnpm run check"
