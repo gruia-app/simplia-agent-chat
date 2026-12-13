@@ -41,7 +41,7 @@ Never add credentials, customer data, internal URLs or production fixtures. Brow
 ## Eficiencia de tokens y delegacion
 
 - El agente principal de la sesion es coordinador: define objetivo, prioriza, decide y verifica. No investiga ni implementa por si mismo lo que pueda delegar.
-- Delega con la skill `llm-delegate` (`scripts/delegate_workflow.py`): Luna (`gpt-5.6-luna`) para investigacion, busqueda, resumenes, clasificacion y revision rutinaria; Grok 4.6 (`grok-4.6`, fallback Terra `gpt-5.6-terra`) para fixes acotados con tests en worktree aislado; Sol (`gpt-5.6-sol`) solo para arquitectura, ambiguedad o adjudicacion; GLM Flash via Pi para lo mecanico. Lanza Codex con la cuenta que tenga cuota (`CODEX_HOME`).
+- Delega con la skill `llm-delegate` (`scripts/delegate_workflow.py`): Luna (`gpt-6-luna`) para investigacion, busqueda, resumenes, clasificacion y revision rutinaria; Grok 4.6 (`grok-4.6`, fallback Terra `gpt-6.1-terra`) para fixes acotados con tests en worktree aislado; Sol (`gpt-6.2-sol`) solo para arquitectura, ambiguedad o adjudicacion; GLM Flash via Pi para lo mecanico. Lanza Codex con la cuenta que tenga cuota (`CODEX_HOME`).
 - El coordinador retiene secretos, hosts remotos, cambios en produccion, decisiones irreversibles y la verificacion final de artefactos, diffs, tests y efectos externos. Un workflow completado no autoriza commit, push, merge, deploy ni envios.
 - No leas docs, runbooks, skills, diffs completos, logs ni artefactos enteros al contexto principal: pide a una hoja Luna un resumen acotado o el veredicto con evidencia. Lecturas directas solo por rango o grep con `head`/`cut`.
 - Contexto delegado acotado; no pases el historial completo por defecto. Cada hoja recibe solo su prompt cerrado, las entradas necesarias y el contrato de salida.
@@ -55,3 +55,17 @@ Never add credentials, customer data, internal URLs or production fixtures. Brow
 - Trabajo simple y acotado: usa el modelo capaz mas barato y el razonamiento minimo suficiente. Evidencia concisa; no pegues logs, trazas ni salidas completas.
 - Contabiliza solo deltas propios de generacion/turno; no atribuyas totales acumulados del padre. Cache y reasoning se registran aparte del output generado.
 <!-- ACV2:TOKEN-EFFICIENCY:END -->
+
+<!-- ACV2:COMPLETION-PROTOCOL:START -->
+## Protocolo de finalización de proyectos
+
+- Antes de ejecutar, recupera la petición original y registra objetivo, entregable, alcance aprobado, exclusiones, dependencias, criterios de aceptación, responsable y evidencias esperadas. Separa validaciones automáticas y humanas.
+- Conserva el ID de tarea/proyecto, repositorio, versión de alcance, PR, SHA exacto probado, entorno, resultado de pruebas, evidencia funcional/visual, validador y fecha. Cada bloqueo incluye causa, responsable y condición de desbloqueo.
+- Usa el cierre canónico de la aplicación. DONE técnico exige los criterios aplicables y la integración autorizada; una PR abierta o un informe del agente no acreditan el cierre.
+- VERIFIED exige pruebas verificables de todos los criterios obligatorios aplicables. DEPLOYED exige comprobar la identidad del cambio disponible en el entorno objetivo. LAUNCH_READY exige recorrer la experiencia completa sin ayuda del desarrollador.
+- LAUNCHED exige publicación real y los mecanismos definidos de captación, soporte y medición. BUSINESS_VALIDATED exige los umbrales comerciales previamente acordados. Una prueba técnica no demuestra demanda.
+- BLOCKED conserva la fase alcanzada. Si una evidencia obligatoria falta, falla, caduca o pertenece a otro SHA, entorno o versión de alcance, conserva el bloqueo y señala la siguiente acción.
+- Cierra cada hito con su alcance aprobado. Registra ampliaciones como otra tarea o solicitud de cambio; el lanzamiento completo no es requisito para cerrar un hito de diseño o una landing.
+- En el readback muestra criterios verificados/total, bloqueos, qué falta, agente responsable y decisiones que necesita Roberto. No marques una verificación propuesta como realizada.
+- El contrato compartido es completion_contract, versión gruia.completion.v1. Workspace conserva la madurez de producto; los estados nativos de Task, Feature y run mantienen su significado. Antes de publicar nombres, marcas, cifras o capturas de un cliente, adjunta su autorización para esos materiales y canales.
+<!-- ACV2:COMPLETION-PROTOCOL:END -->
