@@ -28,6 +28,10 @@ export interface ProviderAccountPickerProps {
   providerDefaultLabel?: string;
   connectLabel?: string;
   unavailableLabel?: string;
+  /** Shown inside the model control when the selected account exposes no models. */
+  noModelsLabel?: string;
+  /** Tells the user how to recover when the selected account exposes no models. */
+  noModelsHint?: string;
   disabled?: boolean;
   onSelectionChange(selection: ProviderSelection): void;
   onConnect(providerId?: string): void;
@@ -55,12 +59,15 @@ export function ProviderAccountPicker({
   providerDefaultLabel = "Provider default",
   connectLabel = "Connect provider",
   unavailableLabel = "Reconnect required",
+  noModelsLabel = "No models available",
+  noModelsHint = "This account has no models. Choose another account or connect a provider.",
   disabled = false,
   onSelectionChange,
   onConnect,
 }: ProviderAccountPickerProps) {
   const accountId = useId();
   const modelId = useId();
+  const noModelsHintId = useId();
   const connected = connections.filter((connection) => connection.status !== "disabled");
   const selectedConnection = connected.find(
     (connection) => connection.id === selectedConnectionId,
@@ -74,6 +81,7 @@ export function ProviderAccountPicker({
   const selectedModel = availableModels.find((model) => model.id === selectedModelId)
     ?? availableModels.find((model) => model.isDefault)
     ?? availableModels[0];
+  const showNoModelsHint = Boolean(selectedConnection) && availableModels.length === 0;
   const selectedProvider = selectedConnection
     ? providers.find((provider) => provider.id === selectedConnection.providerId)
     : undefined;
@@ -124,6 +132,7 @@ export function ProviderAccountPicker({
           id={modelId}
           value={selectedModel?.id ?? ""}
           disabled={disabled || !selectedConnection || availableModels.length === 0}
+          aria-describedby={showNoModelsHint ? noModelsHintId : undefined}
           onChange={(event) => {
             if (!selectedConnection) return;
             onSelectionChange({
@@ -133,10 +142,16 @@ export function ProviderAccountPicker({
             });
           }}
         >
+          {availableModels.length === 0 ? <option value="">{noModelsLabel}</option> : null}
           {availableModels.map((model) => (
             <option key={model.id} value={model.id}>{model.displayName}</option>
           ))}
         </select>
+        {showNoModelsHint ? (
+          <span id={noModelsHintId} className="sac-provider-status" role="status">
+            {noModelsHint}
+          </span>
+        ) : null}
       </div>
 
       {selectedModel?.reasoningEfforts?.length ? (

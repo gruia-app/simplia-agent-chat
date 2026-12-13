@@ -234,6 +234,89 @@ test("provider account picker only exposes models discovered for the selected ac
   assert.doesNotMatch(html, /Grok 4.6/);
 });
 
+test("provider account picker explains an account without models instead of an empty control", () => {
+  const providers = [{
+    id: "openrouter",
+    displayName: "OpenRouter",
+    modes: ["chat_completion"],
+    authMethods: ["api_key"],
+  }];
+  const html = renderToStaticMarkup(
+    createElement(ProviderAccountPicker, {
+      providers,
+      connections: [{
+        id: "account-a",
+        providerId: "openrouter",
+        label: "Account A",
+        scope: "personal",
+        status: "connected",
+        authMethod: "api_key",
+      }],
+      models: [{
+        id: "x-ai/grok-4.6",
+        displayName: "Grok 4.6",
+        providerId: "openrouter",
+        connectionId: "account-b",
+      }],
+      selectedConnectionId: "account-a",
+      noModelsLabel: "Sin modelos",
+      noModelsHint: "Elige otra cuenta o conecta un proveedor.",
+      onSelectionChange() {},
+      onConnect() {},
+    }),
+  );
+
+  assert.match(html, /<option value=""[^>]*>Sin modelos<\/option>/);
+  assert.doesNotMatch(html, /Grok 4.6/);
+  const hint = html.match(/<span id="([^"]+)" class="sac-provider-status" role="status">Elige otra cuenta o conecta un proveedor.<\/span>/);
+  assert.ok(hint, "the recovery hint is announced as a status");
+  assert.match(html, new RegExp(`aria-describedby="${hint[1]}"`));
+  assert.match(html, /Connect provider/);
+
+  // Regression: an account with models keeps a clean model control.
+  const withModels = renderToStaticMarkup(
+    createElement(ProviderAccountPicker, {
+      providers,
+      connections: [{
+        id: "account-b",
+        providerId: "openrouter",
+        label: "Account B",
+        scope: "personal",
+        status: "connected",
+        authMethod: "api_key",
+      }],
+      models: [{
+        id: "x-ai/grok-4.6",
+        displayName: "Grok 4.6",
+        providerId: "openrouter",
+        connectionId: "account-b",
+      }],
+      onSelectionChange() {},
+      onConnect() {},
+    }),
+  );
+  assert.match(withModels, /Grok 4.6/);
+  assert.doesNotMatch(withModels, /No models available/);
+  assert.doesNotMatch(withModels, /aria-describedby/);
+});
+
+test("provider account picker without any account shows one placeholder and no model hint", () => {
+  const html = renderToStaticMarkup(
+    createElement(ProviderAccountPicker, {
+      providers: [],
+      connections: [],
+      models: [],
+      onSelectionChange() {},
+      onConnect() {},
+    }),
+  );
+
+  assert.match(html, /<option value=""[^>]*>Reconnect required<\/option>/);
+  assert.match(html, /<option value=""[^>]*>No models available<\/option>/);
+  assert.doesNotMatch(html, /Choose another account or connect a provider/);
+  assert.doesNotMatch(html, /role="status"/);
+});
+
 test("shell accepts an application composer and message renderer without forking the timeline", () => {
   const state = {
     ...emptyState,

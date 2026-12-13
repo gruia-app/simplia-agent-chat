@@ -21,9 +21,13 @@ export interface ProviderAccountPickerProps {
     providerDefaultLabel?: string;
     connectLabel?: string;
     unavailableLabel?: string;
+    /** Shown inside the model control when the selected account exposes no models. */
+    noModelsLabel?: string;
+    /** Tells the user how to recover when the selected account exposes no models. */
+    noModelsHint?: string;
     disabled?: boolean;
     onSelectionChange(selection: ProviderSelection): void;
     onConnect(providerId?: string): void;
 }
-export declare function ProviderAccountPicker({ providers, connections, models, selectedConnectionId, selectedModelId, selectedReasoningEffort, selectedVerbosity, accountLabel, modelLabel, reasoningEffortLabel, verbosityLabel, providerDefaultLabel, connectLabel, unavailableLabel, disabled, onSelectionChange, onConnect, }: ProviderAccountPickerProps): import("react").JSX.Element;
+export declare function ProviderAccountPicker({ providers, connections, models, selectedConnectionId, selectedModelId, selectedReasoningEffort, selectedVerbosity, accountLabel, modelLabel, reasoningEffortLabel, verbosityLabel, providerDefaultLabel, connectLabel, unavailableLabel, noModelsLabel, noModelsHint, disabled, onSelectionChange, onConnect, }: ProviderAccountPickerProps): import("react").JSX.Element;
 //# sourceMappingURL=ProviderAccountPicker.d.ts.map
