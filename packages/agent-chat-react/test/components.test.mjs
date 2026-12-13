@@ -746,6 +746,81 @@ test("timeline keeps inline surfaces and omits panel and fullscreen surfaces", (
   assert.doesNotMatch(html, /fullscreen-secret/);
 });
 
+function inlineSurface(id, turnId) {
+  return {
+    id,
+    threadId,
+    ...(turnId ? { turnId } : {}),
+    kind: "test.artifact",
+    schemaVersion: 1,
+    revision: 1,
+    status: "ready",
+    payload: { source: id },
+    presentation: { title: id, preferredSurface: "inline" },
+    actions: [{ ...panelAction, id: `${id}-apply`, label: `Apply ${id}` }],
+  };
+}
+
+test("timeline wires thread and turn inline surfaces with the same theme and action handler", async () => {
+  await withDom(async () => {
+    const threadSurface = inlineSurface("surface-thread-inline");
+    const turnSurface = inlineSurface("surface-turn-inline", "turn-1");
+    const state = placementState([threadSurface, turnSurface]);
+    const container = document.createElement("div");
+    document.body.append(container);
+    const root = createRoot(container);
+    const received = [];
+
+    await act(async () => {
+      root.render(createElement(ChatTimeline, {
+        state,
+        threadId,
+        theme: "dark",
+        surfaceRegistry: createActionRegistry(),
+        onSurfaceAction(block, action) {
+          received.push({ blockId: block.id, actionId: action.id });
+        },
+      }));
+    });
+
+    const hosts = [...container.querySelectorAll("section.sac-surface")];
+    assert.equal(hosts.length, 2);
+    for (const host of hosts) assert.equal(host.getAttribute("data-sac-theme"), "dark");
+    // Thread-level surfaces stay before the turns; turn-level ones stay inside their turn.
+    assert.equal(container.querySelector(".sac-timeline > section.sac-surface [data-surface-id]")?.getAttribute("data-surface-id"), threadSurface.id);
+    assert.equal(container.querySelector(".sac-turn > section.sac-surface [data-surface-id]")?.getAttribute("data-surface-id"), turnSurface.id);
+
+    for (const label of ["Apply surface-thread-inline", "Apply surface-turn-inline"]) {
+      const button = [...container.querySelectorAll("button")].find((candidate) => candidate.textContent === label);
+      assert.ok(button, label);
+      await act(async () => button.click());
+    }
+    assert.deepEqual(received, [
+      { blockId: threadSurface.id, actionId: "surface-thread-inline-apply" },
+      { blockId: turnSurface.id, actionId: "surface-turn-inline-apply" },
+    ]);
+
+    await act(async () => root.unmount());
+  });
+});
+
+test("timeline renders a thread-level inline surface without turns and without an action handler", () => {
+  const state = { ...placementState([inlineSurface("surface-thread-only")]), turns: {}, items: {} };
+  const html = renderToStaticMarkup(
+    createElement(ChatTimeline, {
+      state,
+      threadId,
+      emptyLabel: "Nothing yet",
+      surfaceRegistry: createActionRegistry(),
+    }),
+  );
+
+  assert.doesNotMatch(html, /Nothing yet/);
+  assert.doesNotMatch(html, /sac-turn/);
+  assert.doesNotMatch(html, /data-sac-theme/);
+  assert.equal(html.split("data-surface-id=\"surface-thread-only\"").length - 1, 1);
+});
+
 test("shell without panel surfaces stays single-column", () => {
   const state = placementState([
     {

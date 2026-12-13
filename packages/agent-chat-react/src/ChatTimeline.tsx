@@ -164,6 +164,19 @@ export function ChatTimeline({
     );
   }
 
+  // Thread-level and turn-level inline surfaces share one host configuration.
+  const renderInlineSurfaces = (key: string) =>
+    (surfacesByTurn.get(key) ?? []).map((surface) => (
+      <SurfaceHost
+        key={surface.id}
+        block={surface}
+        registry={surfaceRegistry}
+        copy={resolved}
+        {...(theme ? { theme } : {})}
+        {...(onSurfaceAction ? { onAction: onSurfaceAction } : {})}
+      />
+    ));
+
   return (
     <div
       className="sac-timeline sac-theme"
@@ -174,31 +187,13 @@ export function ChatTimeline({
       aria-label={resolved.conversationActivityLabel}
       {...sacThemeAttributes(theme)}
     >
-      {(surfacesByTurn.get("thread") ?? []).map((surface) => (
-        <SurfaceHost
-          key={surface.id}
-          block={surface}
-          registry={surfaceRegistry}
-          copy={resolved}
-          {...(theme ? { theme } : {})}
-          {...(onSurfaceAction ? { onAction: onSurfaceAction } : {})}
-        />
-      ))}
+      {renderInlineSurfaces("thread")}
       {turns.map((turn) => (
         <section className="sac-turn" key={turn.id} aria-label={resolved.turnAriaLabel(turn.status)}>
           {selectTurnItems(state, turn.id).map((item) => (
             <ItemRow item={item} key={item.id} copy={resolved} {...(renderMessage ? { renderMessage } : {})} />
           ))}
-          {(surfacesByTurn.get(turn.id) ?? []).map((surface) => (
-            <SurfaceHost
-              key={surface.id}
-              block={surface}
-              registry={surfaceRegistry}
-              copy={resolved}
-              {...(theme ? { theme } : {})}
-              {...(onSurfaceAction ? { onAction: onSurfaceAction } : {})}
-            />
-          ))}
+          {renderInlineSurfaces(turn.id)}
         </section>
       ))}
     </div>
