@@ -27,6 +27,10 @@ import { ProviderAccountPicker } from "simplia-agent-chat/react";
 />
 ```
 
+If the selected account exposes no models, the picker shows `noModelsLabel`
+in the model control and announces `noModelsHint` as a status. Translate both
+labels with the rest of the picker copy.
+
 The browser receives `ProviderConnectionSummary` only. Never put API keys,
 OAuth tokens, CLI auth files, encrypted blobs, or login challenges into chat
 events, picker props, analytics, or local storage. Persist an explicit account

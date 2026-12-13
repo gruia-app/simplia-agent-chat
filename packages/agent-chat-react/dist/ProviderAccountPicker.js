@@ -6,9 +6,10 @@ function connectionOptionLabel(connection) {
         ?? connection.identity?.organization;
     return identity ? `${connection.label} (${identity})` : connection.label;
 }
-export function ProviderAccountPicker({ providers, connections, models, selectedConnectionId, selectedModelId, selectedReasoningEffort, selectedVerbosity, accountLabel = "Provider account", modelLabel = "Model", reasoningEffortLabel = "Reasoning effort", verbosityLabel = "Verbosity", providerDefaultLabel = "Provider default", connectLabel = "Connect provider", unavailableLabel = "Reconnect required", disabled = false, onSelectionChange, onConnect, }) {
+export function ProviderAccountPicker({ providers, connections, models, selectedConnectionId, selectedModelId, selectedReasoningEffort, selectedVerbosity, accountLabel = "Provider account", modelLabel = "Model", reasoningEffortLabel = "Reasoning effort", verbosityLabel = "Verbosity", providerDefaultLabel = "Provider default", connectLabel = "Connect provider", unavailableLabel = "Reconnect required", noModelsLabel = "No models available", noModelsHint = "This account has no models. Choose another account or connect a provider.", disabled = false, onSelectionChange, onConnect, }) {
     const accountId = useId();
     const modelId = useId();
+    const noModelsHintId = useId();
     const connected = connections.filter((connection) => connection.status !== "disabled");
     const selectedConnection = connected.find((connection) => connection.id === selectedConnectionId) ?? connected.find((connection) => connection.isDefault) ?? connected[0];
     const availableModels = selectedConnection
@@ -18,6 +19,7 @@ export function ProviderAccountPicker({ providers, connections, models, selected
     const selectedModel = availableModels.find((model) => model.id === selectedModelId)
         ?? availableModels.find((model) => model.isDefault)
         ?? availableModels[0];
+    const showNoModelsHint = Boolean(selectedConnection) && availableModels.length === 0;
     const selectedProvider = selectedConnection
         ? providers.find((provider) => provider.id === selectedConnection.providerId)
         : undefined;
@@ -34,7 +36,7 @@ export function ProviderAccountPicker({ providers, connections, models, selected
                                 providerId: connection.providerId,
                                 ...(defaultModel ? { modelId: defaultModel.id } : {}),
                             });
-                        }, children: [connected.length === 0 ? _jsx("option", { value: "", children: unavailableLabel }) : null, connected.map((connection) => (_jsx("option", { value: connection.id, children: connectionOptionLabel(connection) }, connection.id)))] }), selectedConnection && selectedConnection.status !== "connected" ? (_jsx("span", { className: "sac-provider-status", role: "status", children: selectedConnection.statusReason || unavailableLabel })) : null] }), _jsxs("div", { className: "sac-provider-field", children: [_jsx("label", { htmlFor: modelId, children: modelLabel }), _jsx("select", { id: modelId, value: selectedModel?.id ?? "", disabled: disabled || !selectedConnection || availableModels.length === 0, onChange: (event) => {
+                        }, children: [connected.length === 0 ? _jsx("option", { value: "", children: unavailableLabel }) : null, connected.map((connection) => (_jsx("option", { value: connection.id, children: connectionOptionLabel(connection) }, connection.id)))] }), selectedConnection && selectedConnection.status !== "connected" ? (_jsx("span", { className: "sac-provider-status", role: "status", children: selectedConnection.statusReason || unavailableLabel })) : null] }), _jsxs("div", { className: "sac-provider-field", children: [_jsx("label", { htmlFor: modelId, children: modelLabel }), _jsxs("select", { id: modelId, value: selectedModel?.id ?? "", disabled: disabled || !selectedConnection || availableModels.length === 0, "aria-describedby": showNoModelsHint ? noModelsHintId : undefined, onChange: (event) => {
                             if (!selectedConnection)
                                 return;
                             onSelectionChange({
@@ -42,7 +44,7 @@ export function ProviderAccountPicker({ providers, connections, models, selected
                                 providerId: selectedConnection.providerId,
                                 modelId: event.target.value,
                             });
-                        }, children: availableModels.map((model) => (_jsx("option", { value: model.id, children: model.displayName }, model.id))) })] }), selectedModel?.reasoningEfforts?.length ? (_jsxs("div", { className: "sac-provider-field", children: [_jsx("label", { htmlFor: `${modelId}-reasoning`, children: reasoningEffortLabel }), _jsxs("select", { id: `${modelId}-reasoning`, value: selectedReasoningEffort ?? "", disabled: disabled, onChange: (event) => {
+                        }, children: [availableModels.length === 0 ? _jsx("option", { value: "", children: noModelsLabel }) : null, availableModels.map((model) => (_jsx("option", { value: model.id, children: model.displayName }, model.id)))] }), showNoModelsHint ? (_jsx("span", { id: noModelsHintId, className: "sac-provider-status", role: "status", children: noModelsHint })) : null] }), selectedModel?.reasoningEfforts?.length ? (_jsxs("div", { className: "sac-provider-field", children: [_jsx("label", { htmlFor: `${modelId}-reasoning`, children: reasoningEffortLabel }), _jsxs("select", { id: `${modelId}-reasoning`, value: selectedReasoningEffort ?? "", disabled: disabled, onChange: (event) => {
                             if (!selectedConnection || !selectedModel)
                                 return;
                             onSelectionChange({
